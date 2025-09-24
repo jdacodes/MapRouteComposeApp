@@ -15,6 +15,7 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
+import com.google.android.gms.maps.model.MapStyleOptions
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapUiSettings
@@ -66,13 +67,19 @@ fun GoogleMapView(
     }
 
 
-
     // Google Map composable with various configurations
     GoogleMap(
         modifier = Modifier.fillMaxSize(),  // Map fills the entire available screen space
         cameraPositionState = cameraPositionState,  // Holds current camera position state
-        properties = MapProperties(),  // Define map properties like traffic, satellite view, etc.
-        uiSettings = MapUiSettings()  // Map UI settings for gestures and controls
+        properties = MapProperties(
+            mapStyleOptions = MapStyleOptions
+                .loadRawResourceStyle(context, R.raw.map_style) //json map
+        ),  // Define map properties like traffic, satellite view, etc.
+        uiSettings = MapUiSettings(),  // Map UI settings for gestures and controls
+//        googleMapOptionsFactory = {
+//            GoogleMapOptions()
+//                .mapId(context.getString(R.string.google_map_style_id))
+//        }, //cloud map style
     ) {
         // Create and display the pickup marker with custom icon
         val pickupIcon = remember {
@@ -113,7 +120,10 @@ fun GoogleMapView(
             )
 
             Polyline(
-                points = listOf(routePolyline[i], routePolyline[i + 1]),  // Draw segment between two points
+                points = listOf(
+                    routePolyline[i],
+                    routePolyline[i + 1]
+                ),  // Draw segment between two points
                 color = Color(color),  // Color interpolated between pickup and drop
                 width = 10f  // Line thickness
             )
